@@ -1,0 +1,51 @@
+set -e
+
+if [ -z "$JAVA_HOME" ]; then
+  JAVACMD=$(which java 2>/dev/null)
+  if [ -z "$JAVACMD" ]; then
+    echo "Error: JAVA_HOME is not set and no 'java' command found in PATH." >&2
+    exit 1
+  fi
+else
+  if [ -f "$JAVA_HOME/bin/java" ]; then
+    JAVACMD="$JAVA_HOME/bin/java"
+  else
+    echo "Error: JAVA_HOME is set to an invalid directory: $JAVA_HOME" >&2
+    exit 1
+  fi
+fi
+
+# Resolve the script's directory (follow symlinks)
+PRG="$0"
+while [ -h "$PRG" ]; do
+  ls=$(ls -ld "$PRG")
+  link=$(expr "$ls" : '.*-> \(.*\)$')
+  if expr "$link" : '/.*' > /dev/null; then
+    PRG="$link"
+  else
+    PRG=$(dirname "$PRG")/"$link"
+  fi
+done
+PRGDIR=$(cd "$(dirname "$PRG")" && pwd)
+
+WRAPPER_JAR="$PRGDIR/.mvn/wrapper/maven-wrapper.jar"
+WRAPPER_URL="https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/3.2.0/maven-wrapper-3.2.0.jar"
+
+# Download wrapper jar if not present
+if [ ! -f "$WRAPPER_JAR" ]; then
+  echo "Downloading Maven Wrapper..."
+  if command -v curl > /dev/null 2>&1; then
+    curl -fsSL -o "$WRAPPER_JAR" "$WRAPPER_URL"
+  elif command -v wget > /dev/null 2>&1; then
+    wget -q -O "$WRAPPER_JAR" "$WRAPPER_URL"
+  else
+    echo "Error: neither curl nor wget found. Please install one of them." >&2
+    exit 1
+  fi
+fi
+
+exec "$JAVACMD" \
+  -classpath "$WRAPPER_JAR" \
+  "-Dmaven.multiModuleProjectDirectory=$PRGDIR" \
+  org.apache.maven.wrapper.MavenWrapperMain \
+  "$@"

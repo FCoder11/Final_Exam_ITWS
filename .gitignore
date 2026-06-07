@@ -1,0 +1,15 @@
+# ── Maven / Spring Boot ──────────────────────────────────────────
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+!backend/.mvn/wrapper/maven-wrapper.properties
+
+# ── Node / Vue / Vite ────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ── IDE / OS ─────────────────────────────────────────────────────
+.idea/
+*.iml
+.DS_Store
+.vscode/settings.json
